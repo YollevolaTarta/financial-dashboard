@@ -243,7 +243,7 @@ export function Mix({ d }: { d: GestionData }) {
   const rows = d.mix ?? [];
   return (
     <Card>
-      <CardTitle title="Mix por formato · esta semana" note="Un pack cuenta como 1 venta pero incluye 2, 4 o 6 tartas" />
+      <CardTitle title="Mix por formato · esta semana" note="Un pack o un kit cuenta como 1 venta; un pack incluye 2, 4 o 6 tartas y un kit, 4" />
       {rows.length === 0 ? (
         <Empty>Sin ventas esta semana</Empty>
       ) : (

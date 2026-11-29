@@ -110,7 +110,7 @@ function Badge({ children, tone = "muted" }: { children: ReactNode; tone?: "mute
 
 /* ---------- exportación ---------- */
 
-const COLS = ["Nº", "Fecha compra", "Packs", "Total", "Nombre", "Apellidos", "Teléfono", "Email", "Dirección", "CP", "Ciudad", "Fecha expedición"];
+const COLS = ["Nº", "Fecha compra", "Kits", "Total", "Nombre", "Apellidos", "Teléfono", "Email", "Dirección", "CP", "Ciudad", "Fecha expedición"];
 
 function filas(pedidos: CampanaPedido[], fechaCampana: string | null) {
   return pedidos.map((p) => [
@@ -233,7 +233,7 @@ function Contenido({ c }: { c: CampanaData }) {
         </div>
         <div className="mt-5 grid gap-6 sm:grid-cols-3">
           <div className="sm:col-span-2">
-            <p className="text-xs text-muted-foreground">Packs vendidos</p>
+            <p className="text-xs text-muted-foreground">Kits vendidos</p>
             <p className="num-xl mt-1 text-3xl">
               {num(c.ocupados)} <span className="text-base font-normal text-muted-foreground">/ {num(c.cupo)}</span>
             </p>
@@ -264,8 +264,8 @@ function Contenido({ c }: { c: CampanaData }) {
             <table className="w-full min-w-[1100px] text-sm tabular-nums">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
-                  {["Nº", "Fecha de compra", "Packs", "Total", "Envío", "Estado", "Pago", "Nombre y apellidos", "Teléfono", "Email", "Dirección", "CP", "Ciudad"].map((h) => (
-                    <th key={h} className={cn("whitespace-nowrap py-2 pr-4 font-medium", ["Packs", "Total", "Envío"].includes(h) && "text-right")}>
+                  {["Nº", "Fecha de compra", "Kits", "Total", "Envío", "Estado", "Pago", "Nombre y apellidos", "Teléfono", "Email", "Dirección", "CP", "Ciudad"].map((h) => (
+                    <th key={h} className={cn("whitespace-nowrap py-2 pr-4 font-medium", ["Kits", "Total", "Envío"].includes(h) && "text-right")}>
                       {h}
                     </th>
                   ))}
@@ -309,7 +309,7 @@ function Contenido({ c }: { c: CampanaData }) {
               <span className="font-semibold">{num(validos.length)}</span>
             </p>
             <p>
-              <span className="text-muted-foreground">Packs: </span>
+              <span className="text-muted-foreground">Kits: </span>
               <span className="font-semibold">{num(packs)}</span>
             </p>
             <p>

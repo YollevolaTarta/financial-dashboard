@@ -20,6 +20,7 @@ export interface CanalPeriodo {
   pedidos: N;
   tartas: N;
   packs: N;
+  kits: N;
   ticket_medio: N;
   ticket_medio_sin_iva: N;
   coste_teorico: N;
@@ -221,6 +222,9 @@ export function Canal({ userId, canal, titulo, activo }: { userId: string; canal
             </dl>
           </Card>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-xl border bg-card px-4 py-3 text-xs tabular-nums text-muted-foreground">
+            <span>
+              Kits Plan Yo Llevo la Tarta en Casa: <span className="text-foreground">{num(p?.kits)}</span>
+            </span>
             <span>
               Portes cobrados sin IVA: <span className="text-foreground">{eur(p?.portes_sin_iva)}</span>
             </span>
