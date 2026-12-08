@@ -1,6 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSupabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -44,9 +51,17 @@ interface CampanaData {
   ocupados: N;
   disponibles: N;
   pedidos: CampanaPedido[] | null;
+  /** A8 (M64): ciclos del kit para el selector, del más reciente al más antiguo. */
+  ciclos?: CampanaCiclo[] | null;
 }
 
-const CODIGO = "diciembre-2026";
+interface CampanaCiclo {
+  codigo: string;
+  nombre: string | null;
+  fecha_envio: string | null;
+  activa: boolean | null;
+}
+
 const TZ = "Europe/Madrid";
 const DASH = "—";
 
@@ -135,15 +150,17 @@ const csvCelda = (v: string) => (/[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}
 /* ---------- sección ---------- */
 
 export function Campana({ userId }: { userId: string }) {
+  // A8: sin elegir (null), el servidor abre el ciclo a la venta o el último.
+  const [codigo, setCodigo] = useState<string | null>(null);
   const q = useQuery({
-    queryKey: ["gestion_campana", userId],
+    queryKey: ["gestion_campana", userId, codigo],
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
     placeholderData: (prev) => prev,
     queryFn: async () => {
       const sb = getSupabase();
       if (!sb) throw new Error("Sin conexión");
-      const { data, error } = await sb.rpc("gestion_campana", { p_codigo: CODIGO });
+      const { data, error } = await sb.rpc("gestion_campana", { p_codigo: codigo });
       if (error) throw error;
       return data as CampanaData;
     },
@@ -153,8 +170,23 @@ export function Campana({ userId }: { userId: string }) {
     <section className="mt-12 space-y-4">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-xs font-medium tabular-nums text-muted-foreground">06</span>
-        <h2 className="text-lg font-semibold tracking-tight">Campaña de diciembre</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Campaña del kit</h2>
         <span className="text-xs text-muted-foreground">Campaña web · no depende de la tienda seleccionada</span>
+        {(q.data?.ciclos?.length ?? 0) > 0 && (
+          <Select value={q.data?.codigo ?? ""} onValueChange={setCodigo}>
+            <SelectTrigger className="h-8 w-auto min-w-[240px] sm:ml-auto" aria-label="Ciclo">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {q.data?.ciclos?.map((x) => (
+                <SelectItem key={x.codigo} value={x.codigo}>
+                  {x.nombre ?? x.codigo} · {fechaLarga(x.fecha_envio)}
+                  {x.activa ? " · a la venta" : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
       {q.isError && !q.data ? (
         <Card className="text-center">
@@ -214,7 +246,7 @@ function Contenido({ c }: { c: CampanaData }) {
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `envios-${CODIGO}.csv`;
+    a.download = `envios-${c.codigo}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
